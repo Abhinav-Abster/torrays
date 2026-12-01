@@ -1,9 +1,10 @@
 "use client";
 
 import TorrentCard from "@/components/TorrentCard";
+import PetalColorPicker from "@/components/PetalColorPicker";
 import type { TorrentEntry } from "@/lib/catalog/types";
 import { CATEGORIES } from "@/lib/catalog/types";
-import { useNsfw, useTheme } from "@/lib/settings";
+import { useNsfw, useTheme, usePetalColor } from "@/lib/settings";
 import {
     ArrowLeft,
     ChevronDown,
@@ -23,7 +24,7 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SOURCES = ["YTS", "ThePirateBay", "Nyaa.si"] as const;
+const SOURCES = ["YTS", "1337x", "TorrentGalaxy", "Nyaa.si"] as const;
 const BROWSE_PAGE_LIMIT = 20;
 
 export default function BrowsePage() {
@@ -33,6 +34,7 @@ export default function BrowsePage() {
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [theme, setTheme] = useTheme();
+  const [petalColor, setPetalColor] = usePetalColor();
   const [nsfw, toggleNsfw] = useNsfw();
 
   // Filters
@@ -108,16 +110,16 @@ export default function BrowsePage() {
   );
 
   return (
-    <div className="app-container" data-theme={theme}>
+    <div className="app-container" data-theme={theme} data-petal-color={petalColor}>
       {/* Neo-brutalist Marquee Ticker */}
       <div className="neo-marquee-wrap">
         <div className="neo-marquee-inner">
           <span>★ TORRAYS BROWSE // ALL LIVE PROVIDERS CONCURRENT FEED</span>
-          <span>★ REAL-TIME SWARMS: YTS • THEPIRATEBAY • NYAA</span>
+          <span>★ REAL-TIME SWARMS: YTS • 1337X • TORRENTGALAXY • NYAA</span>
           <span>★ MULTI-CATEGORY SWARM INDEX</span>
           <span>★ NO POPUPS • NO REDIRECTS • DIRECT MAGNETS</span>
           <span>★ TORRAYS BROWSE // ALL LIVE PROVIDERS CONCURRENT FEED</span>
-          <span>★ REAL-TIME SWARMS: YTS • THEPIRATEBAY • NYAA</span>
+          <span>★ REAL-TIME SWARMS: YTS • 1337X • TORRENTGALAXY • NYAA</span>
           <span>★ MULTI-CATEGORY SWARM INDEX</span>
           <span>★ NO POPUPS • NO REDIRECTS • DIRECT MAGNETS</span>
         </div>
@@ -173,6 +175,9 @@ export default function BrowsePage() {
               </button>
             </div>
 
+            {theme === "petal" && (
+              <PetalColorPicker color={petalColor} onChange={setPetalColor} />
+            )}
             <div className="theme-switcher" aria-label="Choose interface theme">
               <Palette className="theme-switcher-icon" aria-hidden="true" />
               <span className="theme-switcher-label">Theme</span>
@@ -244,7 +249,7 @@ export default function BrowsePage() {
                   setCurrentPage(1);
                 }}
               >
-                <option value="">ALL PROVIDERS (YTS, THEPIRATEBAY, NYAA)</option>
+                <option value="">ALL PROVIDERS (YTS, 1337X, TORRENTGALAXY, NYAA)</option>
                 {SOURCES.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -311,7 +316,7 @@ export default function BrowsePage() {
             <Loader2 className="h-12 w-12 animate-spin stroke-[3px] mx-auto text-black" />
             <h3 className="loading-title">// AGGREGATING ALL PROVIDERS //</h3>
             <p className="loading-subtext">
-              Pulling newest feeds from YTS, ThePirateBay, and Nyaa.si in real-time...
+              Pulling newest feeds from YTS, 1337x, TorrentGalaxy, and Nyaa.si in real-time...
             </p>
           </div>
         )}

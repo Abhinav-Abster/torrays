@@ -57,3 +57,19 @@ export function useNsfw() {
   return [nsfw, toggleNsfw] as const;
 }
 
+
+const PETAL_COLOR_KEY = "torrays-petal-color";
+const PETAL_COLORS = ["petal", "tide", "emerald", "nord"];
+function readPetalColor() {
+  const value = window.localStorage.getItem(PETAL_COLOR_KEY) || "petal";
+  return PETAL_COLORS.includes(value) ? value : "petal";
+}
+export function usePetalColor() {
+  const color = useSyncExternalStore(subscribeTheme, readPetalColor, () => "petal");
+  const setColor = (value: string) => {
+    if (!PETAL_COLORS.includes(value)) return;
+    window.localStorage.setItem(PETAL_COLOR_KEY, value);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  };
+  return [color, setColor] as const;
+}

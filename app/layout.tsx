@@ -11,7 +11,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Torrays — Open-Source Torrent Aggregator",
   description:
-    "A brutal, ad-free torrent search aggregator. Search across YTS, ThePirateBay, and Nyaa from one place.",
+    "A brutal, ad-free torrent search aggregator. Search across YTS, 1337x, TorrentGalaxy, and Nyaa from one place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

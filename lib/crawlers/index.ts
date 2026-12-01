@@ -5,7 +5,8 @@
  */
 import type { TorrentEntry } from "@/lib/catalog/types";
 import { searchYts, latestYts } from "./yts";
-import { searchPirateBay, latestPirateBay } from "./piratebay";
+import { searchTorrentGalaxy, latestTorrentGalaxy } from "./torrentgalaxy";
+import { searchLeetx } from "./leetx";
 import { searchNyaa, latestNyaa } from "./nyaa";
 import { searchDemo } from "./demo";
 
@@ -14,10 +15,11 @@ import { searchDemo } from "./demo";
  * Returns de-duplicated results sorted by seeders (descending).
  * Falls back to demo catalog if all live upstream scrapers yield no results.
  */
-export async function searchAll(query: string): Promise<TorrentEntry[]> {
+export async function searchAll(query: string, sourceFilter?: string): Promise<TorrentEntry[]> {
   const results = await Promise.allSettled([
     searchYts(query),
-    searchPirateBay(query),
+    searchLeetx(query),
+    searchTorrentGalaxy(query),
     searchNyaa(query),
   ]);
 
@@ -25,13 +27,16 @@ export async function searchAll(query: string): Promise<TorrentEntry[]> {
     r.status === "fulfilled" ? r.value : []
   );
 
-  const deduplicated = deduplicateAndSort(allEntries);
+  const matching = sourceFilter
+    ? allEntries.filter((entry) => entry.source.toLowerCase().replace(/[\s.-]/g, "") === sourceFilter.toLowerCase().replace(/[\s.-]/g, ""))
+    : allEntries;
+  const deduplicated = deduplicateAndSort(matching);
   if (deduplicated.length > 0) {
     return deduplicated;
   }
 
   // Graceful fallback so search & filter UI remains fully testable
-  return searchDemo(query);
+  return sourceFilter ? [] : searchDemo(query);
 }
 
 /**
@@ -47,7 +52,7 @@ export async function latestHome(): Promise<TorrentEntry[]> {
 export async function latestAll(): Promise<TorrentEntry[]> {
   const settled = await Promise.allSettled([
     latestYts(),
-    latestPirateBay(),
+    latestTorrentGalaxy(),
     latestNyaa(),
   ]);
 

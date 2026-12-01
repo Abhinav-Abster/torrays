@@ -1,11 +1,11 @@
 "use client";
 
 import LatestReleaseCard from "@/components/LatestReleaseCard";
-import MediaSpotlight from "@/components/MediaSpotlight";
 import TorrentCard from "@/components/TorrentCard";
-import type { MediaMetadata, TorrentEntry } from "@/lib/catalog/types";
+import PetalColorPicker from "@/components/PetalColorPicker";
+import type { TorrentEntry } from "@/lib/catalog/types";
 import { CATEGORIES } from "@/lib/catalog/types";
-import { useNsfw, useTheme } from "@/lib/settings";
+import { useNsfw, useTheme, usePetalColor } from "@/lib/settings";
 import {
     ChevronDown,
     ChevronLeft,
@@ -24,18 +24,18 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SOURCES = ["YTS", "ThePirateBay", "Nyaa.si"] as const;
+const SOURCES = ["YTS", "1337x", "TorrentGalaxy", "Nyaa.si"] as const;
 const LATEST_RESULTS_LIMIT = 12;
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<TorrentEntry[]>([]);
-  const [media, setMedia] = useState<MediaMetadata | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [latestPage, setLatestPage] = useState(1);
   const [theme, setTheme] = useTheme();
+  const [petalColor, setPetalColor] = usePetalColor();
   const [nsfw, toggleNsfw] = useNsfw();
 
   // Filters
@@ -55,7 +55,6 @@ export default function SearchPage() {
   const loadLatest = async (allowNsfw: boolean = nsfw) => {
     setIsLoading(true);
     setError("");
-    setMedia(null);
     setLatestPage(1);
     try {
       const res = await fetch(`/api/latest?nsfw=${allowNsfw}`);
@@ -107,14 +106,12 @@ export default function SearchPage() {
 
         const data = await res.json();
         setResults(data.results ?? []);
-        setMedia(data.media ?? null);
       } catch (err: unknown) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setError(
           err instanceof Error ? err.message : "Search failed — try again"
         );
         setResults([]);
-        setMedia(null);
       } finally {
         setIsLoading(false);
       }
@@ -155,26 +152,24 @@ export default function SearchPage() {
     Math.ceil(filteredResults.length / LATEST_RESULTS_LIMIT)
   );
   const latestStartIndex = (latestPage - 1) * LATEST_RESULTS_LIMIT;
-  const displayedResults = hasSearched
-    ? filteredResults
-    : filteredResults.slice(
+  const displayedResults = filteredResults.slice(
         latestStartIndex,
         latestStartIndex + LATEST_RESULTS_LIMIT
       );
 
   return (
-    <div className="app-container" data-theme={theme}>
+    <div className="app-container" data-theme={theme} data-petal-color={petalColor}>
       {/* Neo-brutalist Marquee Ticker */}
       <div className="neo-marquee-wrap">
         <div className="neo-marquee-inner">
           <span>★ TORRAYS // THE OPEN-SOURCE TORRENT AGGREGATOR</span>
-          <span>★ LIVE DISTRIBUTED CRAWLING: YTS • THEPIRATEBAY • NYAA</span>
+          <span>★ LIVE DISTRIBUTED CRAWLING: YTS • 1337X • TORRENTGALAXY • NYAA</span>
           <span>★ HIGH-SATURATION MEDIA DISCOVERY</span>
-          <span>★ POWERED BY TMDB & ANILIST METADATA</span>
+          <span>★ SEARCH ACROSS LIVE SOURCES</span>
           <span>★ TORRAYS // THE OPEN-SOURCE TORRENT AGGREGATOR</span>
-          <span>★ LIVE DISTRIBUTED CRAWLING: YTS • THEPIRATEBAY • NYAA</span>
+          <span>★ LIVE DISTRIBUTED CRAWLING: YTS • 1337X • TORRENTGALAXY • NYAA</span>
           <span>★ HIGH-SATURATION MEDIA DISCOVERY</span>
-          <span>★ POWERED BY TMDB & ANILIST METADATA</span>
+          <span>★ SEARCH ACROSS LIVE SOURCES</span>
         </div>
       </div>
 
@@ -182,7 +177,7 @@ export default function SearchPage() {
       <header className="app-header">
         <div className="header-inner">
           <div className="brand-sticker-group">
-            <div className="brand-badge">
+            <Link href="/" className="brand-badge" onClick={() => { setQuery(""); setHasSearched(false); setSourceFilter(""); setCategoryFilter(""); loadLatest(nsfw); }}>
               <Zap className="brand-icon-neo h-8 w-8 stroke-[3px] text-black fill-neo-accent" />
               <svg className="brand-mark-petal" viewBox="0 0 512 512" fill="none" aria-hidden="true">
                 <defs>
@@ -197,7 +192,7 @@ export default function SearchPage() {
                 </g>
               </svg>
               <h1 className="logo-text">Torrays</h1>
-            </div>
+            </Link>
             <span className="sub-tag-sticker">AGGREGATOR v2.0</span>
           </div>
           <p className="tagline">
@@ -221,6 +216,9 @@ export default function SearchPage() {
               </button>
             </div>
 
+            {theme === "petal" && (
+              <PetalColorPicker color={petalColor} onChange={setPetalColor} />
+            )}
             <div className="theme-switcher" aria-label="Choose interface theme">
               <Palette className="theme-switcher-icon" aria-hidden="true" />
               <span className="theme-switcher-label">Theme</span>
@@ -271,7 +269,6 @@ export default function SearchPage() {
                 onClick={() => {
                   setQuery("");
                   setResults([]);
-                  setMedia(null);
                   setHasSearched(false);
                   loadLatest(nsfw);
                 }}
@@ -321,7 +318,7 @@ export default function SearchPage() {
                 value={sourceFilter}
                 onChange={(e) => setSourceFilter(e.target.value)}
               >
-                <option value="">ALL PROVIDERS (YTS, THEPIRATEBAY, NYAA)</option>
+                <option value="">ALL PROVIDERS (YTS, 1337X, TORRENTGALAXY, NYAA)</option>
                 {SOURCES.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -384,7 +381,7 @@ export default function SearchPage() {
             <h3 className="loading-title">// CRAWLING LIVE TRACKERS //</h3>
             <p className="loading-subtext">
               {hasSearched
-                ? "Querying YTS, ThePirateBay, and Nyaa.si in real-time..."
+                ? "Querying YTS, 1337x, TorrentGalaxy, and Nyaa.si in real-time..."
                 : "Fetching the newest YTS releases..."}
             </p>
           </div>
@@ -392,14 +389,13 @@ export default function SearchPage() {
 
         {!isLoading && !error && (
           <>
-            {hasSearched && media && <MediaSpotlight media={media} />}
 
             {displayedResults.length > 0 && (
               <>
                 <div className="results-header">
                   <span className="results-count-sticker">
-                    {displayedResults.length}{" "}
-                    {displayedResults.length === 1 ? "RESULT" : "RESULTS"} FOUND
+                    {filteredResults.length}{" "}
+                    {filteredResults.length === 1 ? "RESULT" : "RESULTS"} FOUND
                   </span>
                   {hasSearched ? (
                     <span className="results-query-sticker">
@@ -427,8 +423,8 @@ export default function SearchPage() {
                   </div>
                 )}
 
-                {!hasSearched && latestPageCount > 1 && (
-                  <nav className="latest-pagination" aria-label="Latest release pages">
+                {latestPageCount > 1 && (
+                  <nav className="latest-pagination" aria-label="Result pages">
                     <button
                       type="button"
                       className="latest-page-button"

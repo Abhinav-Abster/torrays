@@ -5,7 +5,6 @@
  * Mirrors magnetissimo's /api/search/:search_term endpoint.
  */
 import { searchAll } from "@/lib/crawlers";
-import { getMediaMetadata } from "@/lib/metadata";
 import { NextRequest, NextResponse } from "next/server";
 
 export const maxDuration = 30;
@@ -26,12 +25,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const [searchResults, media] = await Promise.all([
-      searchAll(query),
-      getMediaMetadata(query, categoryFilter || undefined).catch(() => null),
-    ]);
-
-    let results = searchResults;
+    let results = await searchAll(query, sourceFilter || undefined);
 
     // Apply filters
     if (sourceFilter) {
@@ -61,7 +55,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       query,
       count: results.length,
-      media,
       results,
     });
   } catch (err) {
