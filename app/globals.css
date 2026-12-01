@@ -2547,6 +2547,8 @@ select:focus-visible {
   .copy-hash-button { padding-inline: 0.8rem; }
 
   .app-container[data-theme="petal"] .app-header {
+    position: relative;
+    top: auto;
     padding: 0.4rem 0.5rem 0;
   }
   .app-container[data-theme="petal"] .header-inner {
